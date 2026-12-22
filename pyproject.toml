@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "noxt-avatars"
+version = "1.0.0"
+description = "Gemeinsame Avatare für die noxt!-Apps (Kickerliga, Buzzinga Quizliga)"
+requires-python = ">=3.10"
+dependencies = ["Django>=5.2,<6"]
+
+[tool.setuptools.packages.find]
+include = ["avatars*"]

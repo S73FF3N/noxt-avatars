@@ -1,0 +1,69 @@
+from django.contrib.auth.models import User
+from django.test import TestCase
+
+from avatars import drawing, services
+from avatars.models import AvatarProfile, AvatarStyle
+
+
+class DrawingTests(TestCase):
+    def test_every_option_renders(self):
+        for key, (_, opts) in drawing.OPTIONS.items():
+            for value, _, _ in opts:
+                for full in (False, True):
+                    svg = drawing.render({key: value}, full=full)
+                    self.assertTrue(svg.startswith("<svg") and svg.endswith("</svg>"), (key, value, full))
+
+    def test_unknown_values_fall_back(self):
+        self.assertEqual(drawing.clean({"hair": "<script>"})["hair"], drawing.DEFAULT["hair"])
+
+    def test_look_and_outfit_cover_every_option(self):
+        self.assertEqual(set(services.LOOK_KEYS) | set(services.OUTFIT_KEYS), set(drawing.DEFAULT))
+        self.assertFalse(set(services.LOOK_KEYS) & set(services.OUTFIT_KEYS))
+
+
+class ServiceTests(TestCase):
+    def setUp(self):
+        self.anna = User.objects.create(username="anna")
+
+    def test_no_avatar_without_look(self):
+        self.assertIsNone(services.look_of(self.anna))
+        self.assertIsNone(services.config_for(self.anna, "quiz"))
+        self.assertEqual(services.portraits([self.anna], "quiz"), {})
+
+    def test_look_is_shared_outfit_is_per_context(self):
+        services.save_look(self.anna, {"hair": "afro", "top": "hoodie"})
+        services.save_outfit(self.anna, "kicker", {"top": "jersey", "hair": "bald"})
+        services.save_outfit(self.anna, "quiz", {"top": "tux"})
+        self.assertEqual(AvatarProfile.objects.get().look["hair"], "afro")
+        self.assertNotIn("top", AvatarProfile.objects.get().look)
+        self.assertNotIn("hair", AvatarStyle.objects.get(context="kicker").outfit)
+        self.assertEqual(services.config_for(self.anna, "kicker")["top"], "jersey")
+        self.assertEqual(services.config_for(self.anna, "quiz")["top"], "tux")
+        self.assertEqual(services.config_for(self.anna, "quiz")["hair"], "afro")
+        self.assertEqual(services.config_for(self.anna, "other")["top"], drawing.DEFAULT["top"])
+
+    def test_clear_look(self):
+        services.save_look(self.anna, {"hair": "afro"})
+        services.clear_look(self.anna)
+        self.assertIsNone(services.look_of(self.anna))
+
+    def test_wardrobe_and_allowed(self):
+        services.add_to_wardrobe(self.anna, "top:hoodie", "kicker_shop")
+        services.add_to_wardrobe(self.anna, "top:hoodie", "buzzinga_shop")  # owned once
+        owned = services.wardrobe(self.anna)
+        self.assertEqual(owned, {"top:hoodie"})
+        self.assertTrue(services.allowed(owned, "top", "hoodie"))
+        self.assertTrue(services.allowed(owned, "top", drawing.DEFAULT["top"]))
+        self.assertTrue(services.allowed(owned, "acc_neck", "necklace"))
+        self.assertTrue(services.allowed(owned, "hair", "afro"))  # looks are free
+        self.assertFalse(services.allowed(owned, "top", "tux"))
+        self.assertFalse(services.allowed(owned, "species", "panda"))
+        self.assertEqual(services.wearable({"top": "tux", "bottom": "kilt"}, owned)["top"], drawing.DEFAULT["top"])
+
+    def test_portraits_in_two_queries(self):
+        users = [User.objects.create(username=f"u{i}") for i in range(5)]
+        for user in users:
+            services.save_look(user, {"hair": "bun"})
+        with self.assertNumQueries(2):
+            result = services.portraits(users + [self.anna], "quiz")
+        self.assertEqual(set(result), {u.pk for u in users})
