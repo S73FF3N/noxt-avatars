@@ -99,14 +99,14 @@ def wearable(config, owned):
 
 
 # ------------------------------------------------------------------------------------- pages
-def portraits(users, context, full=False):
-    """SVG per user id for everyone in ``users`` who has an avatar (two queries in total)."""
+def configs(users, context):
+    """Full config per user id for everyone in ``users`` who has an avatar (two queries in total)."""
     ids = {u.pk for u in users if u is not None and u.pk}
     looks = {p.user_id: p.look for p in AvatarProfile.objects.filter(user_id__in=ids) if p.look}
     outfits = {s.user_id: s.outfit for s in AvatarStyle.objects.filter(user_id__in=looks, context=context)}
-    out = {}
-    for uid, look in looks.items():
-        config = {**split(outfits.get(uid, {}))[1], **split(look)[0]}
-        out[uid] = drawing.render(config, full=full)
-    return out
+    return {uid: drawing.clean({**split(outfits.get(uid, {}))[1], **split(look)[0]}) for uid, look in looks.items()}
 
+
+def portraits(users, context, full=False):
+    """SVG per user id for everyone in ``users`` who has an avatar (two queries in total)."""
+    return {uid: drawing.render(config, full=full) for uid, config in configs(users, context).items()}
