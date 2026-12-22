@@ -1,7 +1,9 @@
 """Where avatars are stored.
 
-- ``AvatarProfile``: the look (face, hair, build, animal …), one per person, shown in every app.
-- ``AvatarStyle``: what the avatar wears in one app (``context``, e.g. "buzzinga").
+- ``AvatarProfile``: the shared look (face, hair, build, animal …), one per person, used by every
+  app that has no look of its own.
+- ``AvatarStyle``: what the avatar wears in one app (``context``, e.g. "buzzinga") and, if the
+  person wants it, a look of its own for that app.
 - ``WardrobeItem``: pieces a person owns ("top:hoodie"), wherever they were bought; each app
   decides which pieces its own shop sells and with which currency.
 """
@@ -27,6 +29,8 @@ class AvatarStyle(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="avatar_styles")
     context = models.CharField("Bereich", max_length=20)
     outfit = models.JSONField("Outfit", default=dict, blank=True)
+    look = models.JSONField("Eigenes Aussehen", null=True, blank=True, default=None,
+                            help_text="Leer (null): gemeinsames Aussehen. {}: in diesem Bereich kein Avatar.")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

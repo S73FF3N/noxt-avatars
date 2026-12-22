@@ -1,13 +1,16 @@
-"""The look shared by all apps, the outfit per app, and the wardrobe.
+"""The look, shared or per app, the outfit per app, and the wardrobe.
 
-"Ein Gesicht, zwei Outfits, ein Kleiderschrank":
-
-- The **look** (``LOOK_KEYS``) is one per person. Changing it in one app changes it everywhere.
-- The **outfit** (``OUTFIT_KEYS``) is per app: you can wear the jersey in the Kickerliga and
-  something else in the quiz. Apps that store the outfit themselves (the Kickerliga keeps it on
-  its player) only use the look from here.
+- The **look** (``LOOK_KEYS``) is shared by default: changing it in one app changes it in every
+  app that shares it. An app (``context``) may get a **look of its own** instead
+  (``save_look(..., context, shared=False)``); then the shared look no longer affects it, and the
+  person can look completely different in the Kickerliga and the quiz. ``shared=True`` switches
+  back to the shared look.
+- The **outfit** (``OUTFIT_KEYS``) is per app. Apps that store the outfit themselves (the
+  Kickerliga keeps it on its player) only use the look from here.
 - The **wardrobe** holds the pieces a person owns, whichever app sold them. Wearing a piece needs
   it in the wardrobe, unless it is a standard piece (:func:`allowed`).
+
+Removing the avatar in an app (``clear_look(user, context)``) only removes it there.
 """
 
 from . import drawing
@@ -27,26 +30,56 @@ def split(config):
 
 
 # ------------------------------------------------------------------------------------- look
-def look_of(user):
-    """The shared look, or ``None`` if the person has not built an avatar."""
-    return look_by_user_id(user.pk) if user is not None and user.pk else None
+def _own_look(user_id, context):
+    """The app's own look: a dict ({} = no avatar there), or ``None`` if it uses the shared one."""
+    if not context:
+        return None
+    return AvatarStyle.objects.filter(user_id=user_id, context=context).values_list("look", flat=True).first()
 
 
-def look_by_user_id(user_id):
+def look_of(user, context=None):
+    """The look shown in ``context`` (or the shared look), ``None`` without an avatar."""
+    return look_by_user_id(user.pk, context) if user is not None and user.pk else None
+
+
+def look_by_user_id(user_id, context=None):
+    own = _own_look(user_id, context)
+    if own is not None:
+        return split(own)[0] if own else None
     look = AvatarProfile.objects.filter(user_id=user_id).values_list("look", flat=True).first()
     return split(look)[0] if look else None
 
 
-def save_look(user, config):
-    """Store the look part of ``config`` (other keys are ignored)."""
+def shares_look(user, context):
+    """Does ``context`` show the shared look (the default)?"""
+    return user is None or not user.pk or _own_look(user.pk, context) is None
+
+
+def save_look(user, config, context=None, shared=True):
+    """Store the look part of ``config`` (other keys are ignored).
+
+    ``shared=True`` stores the shared look; with ``context`` that app uses the shared look from now
+    on. ``shared=False`` stores a look for ``context`` alone and leaves the shared one untouched.
+    """
     look, _ = split(config)
-    AvatarProfile.objects.update_or_create(user=user, defaults={"look": look})
+    if shared:
+        AvatarProfile.objects.update_or_create(user=user, defaults={"look": look})
+        if context:
+            AvatarStyle.objects.filter(user=user, context=context).update(look=None)
+    else:
+        if not context:
+            raise ValueError("A look of its own needs a context.")
+        AvatarStyle.objects.update_or_create(user=user, context=context, defaults={"look": look})
     return look
 
 
-def clear_look(user):
-    """Remove the avatar everywhere (initials are shown again)."""
-    AvatarProfile.objects.filter(user=user).delete()
+def clear_look(user, context=None):
+    """Remove the avatar (initials are shown again): with ``context`` only in that app, without it
+    the shared look (every app that shares it)."""
+    if context:
+        AvatarStyle.objects.update_or_create(user=user, context=context, defaults={"look": {}})
+    else:
+        AvatarProfile.objects.filter(user=user).delete()
 
 
 # ------------------------------------------------------------------------------------- outfit
@@ -62,8 +95,8 @@ def save_outfit(user, context, config):
 
 
 def config_for(user, context):
-    """Full config (look + this app's outfit), or ``None`` without an avatar."""
-    look = look_of(user)
+    """Full config (this app's look + outfit), or ``None`` without an avatar here."""
+    look = look_of(user, context)
     if look is None:
         return None
     return drawing.clean({**outfit_of(user, context), **look})
@@ -100,11 +133,19 @@ def wearable(config, owned):
 
 # ------------------------------------------------------------------------------------- pages
 def configs(users, context):
-    """Full config per user id for everyone in ``users`` who has an avatar (two queries in total)."""
+    """Full config per user id for everyone in ``users`` who has an avatar in ``context``
+    (two queries in total)."""
     ids = {u.pk for u in users if u is not None and u.pk}
-    looks = {p.user_id: p.look for p in AvatarProfile.objects.filter(user_id__in=ids) if p.look}
-    outfits = {s.user_id: s.outfit for s in AvatarStyle.objects.filter(user_id__in=looks, context=context)}
-    return {uid: drawing.clean({**split(outfits.get(uid, {}))[1], **split(look)[0]}) for uid, look in looks.items()}
+    styles = {s.user_id: s for s in AvatarStyle.objects.filter(user_id__in=ids, context=context)}
+    shared = {p.user_id: p.look for p in AvatarProfile.objects.filter(user_id__in=ids) if p.look}
+    out = {}
+    for uid in ids:
+        style = styles.get(uid)
+        look = style.look if style is not None and style.look is not None else shared.get(uid)
+        if look:
+            outfit = style.outfit if style is not None else {}
+            out[uid] = drawing.clean({**split(outfit)[1], **split(look)[0]})
+    return out
 
 
 def portraits(users, context, full=False):
