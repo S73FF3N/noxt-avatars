@@ -47,6 +47,42 @@ class ServiceTests(TestCase):
         services.clear_look(self.anna)
         self.assertIsNone(services.look_of(self.anna))
 
+    def test_own_look_per_context(self):
+        services.save_look(self.anna, {"hair": "afro"})
+        self.assertTrue(services.shares_look(self.anna, "quiz"))
+        services.save_look(self.anna, {"hair": "bald", "species": "panda"}, "quiz", shared=False)
+        self.assertFalse(services.shares_look(self.anna, "quiz"))
+        self.assertEqual(services.look_of(self.anna, "quiz")["hair"], "bald")
+        self.assertEqual(services.look_of(self.anna, "kicker")["hair"], "afro")
+        self.assertEqual(services.look_of(self.anna)["hair"], "afro")
+        # changing the shared look leaves the quiz alone
+        services.save_look(self.anna, {"hair": "bun"}, "kicker")
+        self.assertEqual(services.config_for(self.anna, "quiz")["hair"], "bald")
+        self.assertEqual(services.configs([self.anna], "quiz")[self.anna.pk]["species"], "panda")
+        self.assertEqual(services.configs([self.anna], "kicker")[self.anna.pk]["hair"], "bun")
+        # back to the shared look
+        services.save_look(self.anna, {"hair": "mohawk"}, "quiz", shared=True)
+        self.assertTrue(services.shares_look(self.anna, "quiz"))
+        self.assertEqual(services.look_of(self.anna, "kicker")["hair"], "mohawk")
+
+    def test_own_look_without_shared_one(self):
+        services.save_look(self.anna, {"hair": "afro"}, "quiz", shared=False)
+        self.assertIsNone(services.look_of(self.anna, "kicker"))
+        self.assertEqual(set(services.portraits([self.anna], "quiz")), {self.anna.pk})
+        with self.assertRaises(ValueError):
+            services.save_look(self.anna, {}, shared=False)
+
+    def test_clear_look_in_one_context(self):
+        services.save_look(self.anna, {"hair": "afro"})
+        services.save_outfit(self.anna, "quiz", {"top": "tux"})
+        services.clear_look(self.anna, "quiz")
+        self.assertIsNone(services.config_for(self.anna, "quiz"))
+        self.assertEqual(services.configs([self.anna], "quiz"), {})
+        self.assertEqual(services.look_of(self.anna, "kicker")["hair"], "afro")
+        self.assertEqual(services.outfit_of(self.anna, "quiz")["top"], "tux")  # outfit kept
+        services.save_look(self.anna, {"hair": "bun"}, "quiz")  # building it again shares it
+        self.assertEqual(services.look_of(self.anna, "quiz")["hair"], "bun")
+
     def test_wardrobe_and_allowed(self):
         services.add_to_wardrobe(self.anna, "top:hoodie", "kicker_shop")
         services.add_to_wardrobe(self.anna, "top:hoodie", "buzzinga_shop")  # owned once

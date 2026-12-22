@@ -2,12 +2,16 @@
 
 Gemeinsame Avatare für die noxt!-Apps: die [Kickerliga](https://github.com/S73FF3N/kicker) und die Buzzinga-Quizliga in [buzzinga-website](https://github.com/S73FF3N/buzzinga-website). Django-App `avatars`.
 
-## Prinzip: ein Gesicht, zwei Outfits, ein Kleiderschrank
+## Prinzip: gemeinsames oder eigenes Aussehen, Outfit je App, ein Kleiderschrank
 
-- **Aussehen** (`AvatarProfile`): Frisur, Haar-, Haut- und Augenfarbe, Statur, Kopfbedeckung, Brille, Gesicht und Tier-Avatar. Einmal pro Person, in allen Apps gleich. Wer es in einer App ändert, ändert es überall.
-- **Outfit** (`AvatarStyle`, je `context`): Oberteil, Hose, Schuhe, Accessoires, Begleiter und Trikotnummer. Jede App hat ihr eigenes. Die Kickerliga speichert ihr Outfit weiterhin am Spieler; sie nutzt von hier nur das Aussehen und den Kleiderschrank.
+- **Aussehen** (Frisur, Haar-, Haut- und Augenfarbe, Statur, Kopfbedeckung, Brille, Gesicht, Tier-Avatar): standardmäßig gemeinsam (`AvatarProfile`). Wer es in einer App ändert, ändert es in jeder App, die es teilt.
+- **Eigenes Aussehen je App** (`AvatarStyle.look`): Eine App kann ein eigenes Aussehen bekommen (`save_look(user, config, context, shared=False)`). Dann wirkt das gemeinsame dort nicht mehr, und man kann in der Kickerliga und im Quiz völlig verschieden aussehen. Mit `shared=True` teilt die App wieder das gemeinsame Aussehen. `shares_look(user, context)` sagt, welcher Fall gilt.
+- **Outfit** (`AvatarStyle.outfit`, je `context`): Oberteil, Hose, Schuhe, Accessoires, Begleiter und Trikotnummer. Jede App hat ihr eigenes. Die Kickerliga speichert ihr Outfit weiterhin am Spieler.
+- **Avatar entfernen** gilt nur in der App, in der man es tut (`clear_look(user, context)`); ohne `context` wird das gemeinsame Aussehen gelöscht.
 - **Kleiderschrank** (`WardrobeItem`): alle Teile, die jemand besitzt (`"top:hoodie"`), egal in welchem Shop gekauft. Welche Teile ein Shop verkauft und zu welchem Preis, entscheidet die jeweilige App. Gekaufte Teile lassen sich in jeder App anziehen.
 - Das jeweils erste Teil jedes Slots (noxt!-Shirt, neongrüne Shorts, barfuß, nichts in der Hand …) und die Halskette sind gratis (`services.allowed`).
+
+Kontexte: `"kicker"` (Kickerliga), `"buzzinga"` (Quizliga).
 
 ## Aufbau
 
@@ -17,7 +21,7 @@ avatars/
   body.py         Figur, Kleidung
   accessories.py  Accessoires und Begleiter
   animals.py      Tier-Avatare
-  services.py     Aussehen, Outfit je App, Kleiderschrank, portraits() für Listen
+  services.py     Aussehen (gemeinsam oder je App), Outfit je App, Kleiderschrank, portraits() für Listen
   models.py       AvatarProfile, AvatarStyle, WardrobeItem
 ```
 
@@ -40,7 +44,7 @@ In `buzzinga_website/settings.py`:
 sys.path.append(str(BASE_DIR / "avatars-app"))
 INSTALLED_APPS += ["avatars"]
 ```
-Danach `python manage.py migrate avatars`. Die Migrationen der Kickerliga und der Quizliga, die Avatare übernehmen, hängen von `avatars` ab.
+Danach `python manage.py migrate avatars` (ab 1.4.0 auch die Migration `0002_own_look`). Die Migrationen der Kickerliga und der Quizliga, die Avatare übernehmen, hängen von `avatars` ab.
 
 ## Tests
 
