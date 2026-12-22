@@ -168,6 +168,7 @@ OPTIONS = {
         ("cards", "Moderationskarten", None),
         ("magnifier", "Lupe", None),
         ("golden_mic", "Goldenes Mikrofon", None),
+        ("golden_buzzer", "Goldener Buzzer", None),
     ]),
     "acc_neck": ("Hals & Schulter", [
         ("none", "Nichts", None),

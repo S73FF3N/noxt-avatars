@@ -131,6 +131,14 @@ def _hand_item(add, s, c, skin):
             f'<path d="M{_f(x - 3.8)} {_f(y - 3.8)}Q{_f(x)} {_f(y - 10.5)} {_f(x + 3.8)} {_f(y - 3.8)}Z" fill="#dc2626" '
             'stroke="#991b1b" stroke-width=".5"/>'
             f'<ellipse cx="{_f(x - 1.3)}" cy="{_f(y - 7)}" rx="1.1" ry=".6" fill="#fff" fill-opacity=".75"/>')
+    elif item == "golden_buzzer":  # the season champion's buzzer
+        add(f'<rect x="{_f(x - 4)}" y="{_f(y - 3)}" width="8" height="11" rx="2" fill="#b48e14" stroke="#7a5c0e" stroke-width=".6"/>')
+        add(f'<ellipse cx="{_f(x)}" cy="{_f(y - 3.4)}" rx="4.6" ry="1.9" fill="#b48e14"/>'
+            f'<path d="M{_f(x - 3.8)} {_f(y - 3.8)}Q{_f(x)} {_f(y - 10.5)} {_f(x + 3.8)} {_f(y - 3.8)}Z" fill="#f4c430" '
+            'stroke="#b48e14" stroke-width=".5"/>'
+            f'<ellipse cx="{_f(x - 1.3)}" cy="{_f(y - 7)}" rx="1.1" ry=".6" fill="#fff" fill-opacity=".85"/>')
+        add(f'<path d="M{_f(x + 5.4)} {_f(y - 11)}l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#fde68a"/>'
+            f'<path d="M{_f(x - 6.4)} {_f(y - 8)}l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z" fill="#fde68a"/>')
     elif item == "cards":  # moderation cards
         add(f'<g transform="rotate(-8 {_f(x)} {_f(y)})">'
             f'<rect x="{_f(x - 5.5)}" y="{_f(y - 12)}" width="11" height="14" rx="1" fill="#fde68a" stroke="#ca8a04" stroke-width=".5"/>'
