@@ -117,6 +117,9 @@ OPTIONS = {
         ("leather", "Lederjacke", None),
         ("tux", "Smoking", None),
         ("gold", "Goldenes Meistertrikot", None),
+        ("labcoat", "Laborkittel", None),
+        ("quiz_jacket", "Quizmaster-Sakko", None),
+        ("robe", "Uni-Robe", None),
     ]),
     "bottom": ("Hose", [
         ("neon_shorts", "Kurze Hose neongrün", None),
@@ -161,6 +164,10 @@ OPTIONS = {
         ("oilcan", "Ölkännchen", None),
         ("scepter", "Kickerstangen-Zepter", None),
         ("wanted", "Kopfgeld-Steckbrief", None),
+        ("buzzer", "Buzzer", None),
+        ("cards", "Moderationskarten", None),
+        ("magnifier", "Lupe", None),
+        ("golden_mic", "Goldenes Mikrofon", None),
     ]),
     "acc_neck": ("Hals & Schulter", [
         ("none", "Nichts", None),
@@ -170,6 +177,8 @@ OPTIONS = {
         ("armband", "Kapitänsbinde", None),
         ("cape", "Superhelden-Umhang", None),
         ("medal", "Goldmedaille", None),
+        ("bowtie", "Fliege", None),
+        ("crown_pin", "Kronen-Anstecker", None),
     ]),
     "acc_body": ("Am Körper", [
         ("none", "Nichts", None),
@@ -183,6 +192,8 @@ OPTIONS = {
         ("duck", "Gummiente", None),
         ("cat", "Katze", None),
         ("dog", "Hund", None),
+        ("owl", "Eule", None),
+        ("parrot", "Papagei", None),
     ]),
 }
 MULTI = {"face"}

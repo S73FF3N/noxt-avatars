@@ -295,6 +295,32 @@ def _top(add, s, c, skin):
         add(logo(50, 104 if s.belly else 103, 18, "#7a5c0e"))
         add('<path d="M36 92Q38 110 37 128" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" '
             'stroke-linecap="round"/>')
+    elif top == "labcoat":
+        _fabric(add, s, "#f8fafc")
+        add('<path d="M43.5 75L50 96L56.5 75Q50 79 43.5 75Z" fill="#bfdbfe"/>')
+        add('<path d="M43.5 75L40 90L47.5 99ZM56.5 75L60 90L52.5 99Z" fill="#e5e7eb" stroke="#94a3b8" stroke-width=".5"/>')
+        add(f'<path d="M50 96V{s.hem}" stroke="#94a3b8" stroke-width=".8"/>')
+        add('<rect x="54.5" y="89" width="6.5" height="6" rx=".8" fill="none" stroke="#94a3b8" stroke-width=".6"/>'
+            '<path d="M56.6 87V91.5" stroke="#2563eb" stroke-width="1.1" stroke-linecap="round"/>')
+        add(f'<rect x="38" y="{s.hem - 17}" width="8" height="7" rx=".8" fill="none" stroke="#94a3b8" stroke-width=".6"/>'
+            f'<rect x="54" y="{s.hem - 17}" width="8" height="7" rx=".8" fill="none" stroke="#94a3b8" stroke-width=".6"/>')
+        _sleeves(add, s, "#f8fafc", long=True, cuff="#e5e7eb")
+    elif top == "quiz_jacket":
+        _fabric(add, s, "#6d28d9")
+        add('<path d="M43.5 75L50 100L56.5 75Q50 79 43.5 75Z" fill="#fff"/>')
+        add('<path d="M43.5 75L39.5 92L50 106ZM56.5 75L60.5 92L50 106Z" fill="#4c1d95" stroke="#2e1065" stroke-width=".5"/>')
+        add("".join(f'<circle cx="{x}" cy="{y}" r=".75" fill="#fde68a"/>' for x, y in SPARKLES))
+        add(f'<circle cx="50" cy="{s.hem - 22}" r="1" fill="#fde68a"/><circle cx="50" cy="{s.hem - 15}" r="1" fill="#fde68a"/>')
+        _sleeves(add, s, "#6d28d9", long=True, cuff="#fff")
+    elif top == "robe":
+        _fabric(add, s, "#111827")
+        add('<path d="M42 74Q50 82 58 74" fill="none" stroke="#f8fafc" stroke-width="1.6"/>')
+        add(f'<path d="M43 75L45 {s.hem}H48.5L46.5 75ZM57 75L55 {s.hem}H51.5L53.5 75Z" fill="#f4c430"/>')
+        add(f'<path d="M50 81V{s.hem}" stroke="#000" stroke-opacity=".5" stroke-width=".8"/>')
+        _sleeves(add, s, "#111827", long=True, cuff="#1f2937")
+
+
+SPARKLES = [(36, 96), (40, 110), (37, 122), (63, 99), (64, 113), (60, 124), (44, 117), (57, 109)]
 
 
 # ---------------------------------------------------------------- trousers
@@ -520,7 +546,8 @@ def shoulders(add, c, skin):
     top = c["top"]
     base = {"noxt_shirt": NEON, "shirtless": skin, "bikini": skin, "stripes": "#f8fafc", "office": "#dbeafe",
             "hawaii": "#0891b2", "jersey": "#111", "hoodie": "#1c1c1c", "goalie": "#facc15", "xmas": "#b91c1c",
-            "leather": "#1f1f1f", "tux": "#111", "gold": "#f4c430"}[top]
+            "leather": "#1f1f1f", "tux": "#111", "gold": "#f4c430", "labcoat": "#f8fafc", "quiz_jacket": "#6d28d9",
+            "robe": "#111827"}[top]
     add(f'<path d="{SHOULDERS}" fill="{base}"/>')
     if top == "noxt_shirt":
         add(f'<path d="M42 74Q50 80 58 74" fill="none" stroke="{NEON_DARK}" stroke-width="2.2"/>')
@@ -562,6 +589,17 @@ def shoulders(add, c, skin):
     elif top == "gold":
         add('<path d="M42 74L50 82L58 74" fill="none" stroke="#b48e14" stroke-width="2.2" stroke-linejoin="round"/>'
             '<path d="M50 83.5L51.2 86.8H54.7L51.9 88.8L52.9 92L50 90.1L47.1 92L48.1 88.8L45.3 86.8H48.8Z" fill="#fff7d6"/>')
+    elif top == "labcoat":
+        add('<path d="M43.5 75L50 96L56.5 75Q50 79 43.5 75Z" fill="#bfdbfe"/>'
+            '<path d="M43.5 75L40 90L47.5 99ZM56.5 75L60 90L52.5 99Z" fill="#e5e7eb"/>'
+            '<path d="M57 88V93" stroke="#2563eb" stroke-width="1.1" stroke-linecap="round"/>')
+    elif top == "quiz_jacket":
+        add('<path d="M43.5 75L50 100L56.5 75Q50 79 43.5 75Z" fill="#fff"/>'
+            '<path d="M43.5 75L39.5 92L50 106ZM56.5 75L60.5 92L50 106Z" fill="#4c1d95"/>')
+        add("".join(f'<circle cx="{x}" cy="{y}" r=".75" fill="#fde68a"/>' for x, y in ((28, 90), (34, 84), (68, 88), (73, 94))))
+    elif top == "robe":
+        add('<path d="M43 75L41 100H45L46.5 75ZM57 75L59 100H55L53.5 75Z" fill="#f4c430"/>'
+            '<path d="M42 74Q50 82 58 74" fill="none" stroke="#f8fafc" stroke-width="1.6"/>')
     from . import accessories as acc
 
     acc.portrait(add, c)

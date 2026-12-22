@@ -125,6 +125,32 @@ def _hand_item(add, s, c, skin):
             f'<path d="M{_f(x - 3.6)} {_f(y - 2.6)}Q{_f(x)} {_f(y - 5.6)} {_f(x + 3.6)} {_f(y - 2.6)}Z" fill="#7c2d12"/>'
             f'<text x="{_f(x)}" y="{_f(y - 0.4)}" font-family="Georgia, serif" font-size="2.2" font-weight="700" '
             'text-anchor="middle" fill="#7c2d12">100 KC</text></g>')
+    elif item == "buzzer":  # hand-held quiz buzzer
+        add(f'<rect x="{_f(x - 4)}" y="{_f(y - 3)}" width="8" height="11" rx="2" fill="#1f2937" stroke="#111" stroke-width=".6"/>')
+        add(f'<ellipse cx="{_f(x)}" cy="{_f(y - 3.4)}" rx="4.6" ry="1.9" fill="#991b1b"/>'
+            f'<path d="M{_f(x - 3.8)} {_f(y - 3.8)}Q{_f(x)} {_f(y - 10.5)} {_f(x + 3.8)} {_f(y - 3.8)}Z" fill="#dc2626" '
+            'stroke="#991b1b" stroke-width=".5"/>'
+            f'<ellipse cx="{_f(x - 1.3)}" cy="{_f(y - 7)}" rx="1.1" ry=".6" fill="#fff" fill-opacity=".75"/>')
+    elif item == "cards":  # moderation cards
+        add(f'<g transform="rotate(-8 {_f(x)} {_f(y)})">'
+            f'<rect x="{_f(x - 5.5)}" y="{_f(y - 12)}" width="11" height="14" rx="1" fill="#fde68a" stroke="#ca8a04" stroke-width=".5"/>'
+            f'<rect x="{_f(x - 4.5)}" y="{_f(y - 13.5)}" width="11" height="14" rx="1" fill="#fff" stroke="#9ca3af" stroke-width=".5"/>'
+            f'<path d="M{_f(x - 3)} {_f(y - 10.5)}H{_f(x + 4.5)}M{_f(x - 3)} {_f(y - 8)}H{_f(x + 4.5)}M{_f(x - 3)} {_f(y - 5.5)}'
+            f'H{_f(x + 2)}" stroke="#6b7280" stroke-width=".6"/>'
+            f'<text x="{_f(x + 3.6)}" y="{_f(y - 1.4)}" font-family="Arial, Helvetica, sans-serif" font-size="4" font-weight="900" '
+            'text-anchor="middle" fill="#dc2626">?</text></g>')
+    elif item == "magnifier":
+        add(f'<path d="M{_f(x)} {_f(y + 4)}L{_f(x + 0.6)} {_f(y - 6)}" stroke="#78350f" stroke-width="2.4" stroke-linecap="round"/>')
+        add(f'<circle cx="{_f(x + 1)}" cy="{_f(y - 11.2)}" r="5.2" fill="#bae6fd" fill-opacity=".55" stroke="#374151" '
+            'stroke-width="1.4"/>'
+            f'<path d="M{_f(x - 1.6)} {_f(y - 13.4)}q1.4-1.6 3.4-1.2" fill="none" stroke="#fff" stroke-width=".8" '
+            'stroke-linecap="round"/>')
+    elif item == "golden_mic":
+        add(f'<path d="M{_f(x)} {_f(y - 4)}L{_f(x - 0.6)} {_f(y + 7)}" stroke="#b48e14" stroke-width="2.6" stroke-linecap="round"/>')
+        add(f'<circle cx="{_f(x + 0.2)}" cy="{_f(y - 6.4)}" r="3.4" fill="#f4c430" stroke="#b48e14" stroke-width=".7"/>')
+        add(f'<path d="M{_f(x - 2.1)} {_f(y - 7.4)}H{_f(x + 2.5)}M{_f(x - 2.4)} {_f(y - 5.6)}H{_f(x + 2.8)}" stroke="#b48e14" '
+            'stroke-width=".5"/>')
+        add(f'<path d="M{_f(x + 4.6)} {_f(y - 10.5)}l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#fde68a"/>')
     _grip(add, x, y, skin)
 
 
@@ -153,6 +179,13 @@ def neckwear(add, c, full=True):
         add(f'<circle cx="50" cy="{y}" r="4.2" fill="#f4c430" stroke="#b48e14" stroke-width=".8"/>'
             f'<text x="50" y="{y + 1.9}" font-family="Arial, Helvetica, sans-serif" font-size="5" font-weight="900" '
             'text-anchor="middle" fill="#7a5c0e">1</text>')
+    elif neck == "bowtie":
+        add('<path d="M44.5 74L49 76.6L44.5 79.2ZM55.5 74L51 76.6L55.5 79.2Z" fill="#dc2626" stroke="#991b1b" '
+            'stroke-width=".5" stroke-linejoin="round"/><rect x="48.5" y="75.4" width="3" height="2.4" rx=".6" fill="#b91c1c"/>')
+    elif neck == "crown_pin":
+        x0, y0 = (58, 89) if full else (60, 84)
+        add(f'<path d="M{x0 - 3.4} {y0 + 2}V{y0 - 2}L{x0 - 1.7} {y0}L{x0} {y0 - 2.8}L{x0 + 1.7} {y0}L{x0 + 3.4} {y0 - 2}'
+            f'V{y0 + 2}Z" fill="#f4c430" stroke="#b48e14" stroke-width=".5" stroke-linejoin="round"/>')
     elif neck == "cape":  # the clasp; the cape itself hangs behind the body
         add('<path d="M40.5 76.5Q50 80 59.5 76.5" fill="none" stroke="#f4c430" stroke-width="1"/>'
             '<circle cx="40.5" cy="76.5" r="1.8" fill="#f4c430"/><circle cx="59.5" cy="76.5" r="1.8" fill="#f4c430"/>')
@@ -204,3 +237,21 @@ def pet(add, s, c):
         add(f'<circle cx="{x - 1.9}" cy="178.2" r=".8" fill="#111"/><circle cx="{x + 1.9}" cy="178.2" r=".8" fill="#111"/>')
         add(f'<ellipse cx="{x - 2.4}" cy="198.4" rx="2.1" ry="1.1" fill="#b45309"/><ellipse cx="{x + 2.4}" cy="198.4" '
             'rx="2.1" ry="1.1" fill="#b45309"/>')
+    elif animal == "owl":
+        add(f'<ellipse cx="{x}" cy="190" rx="6.4" ry="8.6" fill="#8b5a2b" stroke="#5c3a1a" stroke-width=".6"/>')
+        add(f'<ellipse cx="{x}" cy="193" rx="4" ry="5" fill="#d6b88a"/>')
+        add(f'<path d="M{x - 5.6} 183.5L{x - 4.6} 178.5L{x - 2.4} 182.2ZM{x + 5.6} 183.5L{x + 4.6} 178.5L{x + 2.4} 182.2Z" '
+            'fill="#8b5a2b"/>')
+        add(f'<circle cx="{x - 2.5}" cy="185" r="2.4" fill="#fff"/><circle cx="{x + 2.5}" cy="185" r="2.4" fill="#fff"/>'
+            f'<circle cx="{x - 2.3}" cy="185.2" r="1.2" fill="#111"/><circle cx="{x + 2.3}" cy="185.2" r="1.2" fill="#111"/>')
+        add(f'<path d="M{x - 0.9} 187L{x} 189.2L{x + 0.9} 187Z" fill="#f59e0b"/>')
+        add(f'<path d="M{x - 2} 194.5q1 1 2 0q1 1 2 0" fill="none" stroke="#8b5a2b" stroke-width=".5"/>')
+        add(f'<path d="M{x - 2.4} 198.8h1.6M{x + 0.8} 198.8h1.6" stroke="#f59e0b" stroke-width="1"/>')
+    elif animal == "parrot":
+        add(f'<path d="M{x + 1} 195L{x + 6} 201L{x + 3} 194.5Z" fill="#2563eb"/>')
+        add(f'<ellipse cx="{x}" cy="190" rx="4.8" ry="7.4" fill="#16a34a" stroke="#166534" stroke-width=".5"/>')
+        add(f'<path d="M{x - 3.4} 187Q{x - 6.4} 193 {x - 2} 196.5Q{x - 2} 191 {x - 3.4} 187Z" fill="#15803d"/>')
+        add(f'<circle cx="{x + 0.5}" cy="181" r="4" fill="#dc2626"/>')
+        add(f'<path d="M{x + 3.8} 180Q{x + 7.2} 181 {x + 4.2} 184.4Z" fill="#facc15" stroke="#a16207" stroke-width=".4"/>')
+        add(f'<circle cx="{x + 1.6}" cy="180" r="1.1" fill="#fff"/><circle cx="{x + 1.8}" cy="180" r=".55" fill="#111"/>')
+        add(f'<path d="M{x - 1.4} 197.2v1.6M{x + 1.4} 197.2v1.6" stroke="#6b7280" stroke-width=".8"/>')
