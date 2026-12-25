@@ -125,7 +125,9 @@ class BrandShirtTests(TestCase):
 
     def test_unsafe_values_are_dropped(self):
         cleaned = drawing.clean({"brand_color": "red; x", "brand_text": "<script>"})
-        self.assertEqual((cleaned["brand_color"], cleaned["brand_text"]), ("", ""))
+        self.assertNotIn("brand_color", cleaned)
+        self.assertNotIn("brand_text", cleaned)
+        self.assertNotIn("brand_color", drawing.clean({}))
         self.assertEqual(drawing.clean({"brand_text": "a" * 30})["brand_text"], "a" * 12)
 
     def test_not_saved(self):

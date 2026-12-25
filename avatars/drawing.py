@@ -244,17 +244,19 @@ BRAND_TEXT_MAX = 12
 
 
 def clean_brand(config):
-    """The organisation's colour and short name for the standard shirt (``noxt_shirt``); empty
-    values keep the neon noxt! shirt. Only a #rrggbb colour and up to 12 letters, digits and simple
+    """The organisation's colour and short name for the standard shirt (``noxt_shirt``); without
+    them it stays the neon noxt! shirt. Only a #rrggbb colour and up to 12 letters, digits and simple
     punctuation get through (the text is drawn as SVG text)."""
     import re
 
     colour_ = str(config.get("brand_color") or "")
     text = str(config.get("brand_text") or "")[:BRAND_TEXT_MAX]
-    return {
-        "brand_color": colour_.lower() if re.fullmatch(r"#[0-9a-fA-F]{6}", colour_) else "",
-        "brand_text": text if re.fullmatch(r"[\w .!&+\-]*", text) else "",
-    }
+    out = {}  # only what is set, so configs without a brand stay as they were
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", colour_):
+        out["brand_color"] = colour_.lower()
+    if text and re.fullmatch(r"[\w .!&+\-]*", text):
+        out["brand_text"] = text
+    return out
 
 
 def with_brand(config, org):
