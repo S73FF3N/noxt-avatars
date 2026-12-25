@@ -52,3 +52,11 @@ Danach `python manage.py migrate avatars` (ab 1.4.0 auch die Migration `0002_own
 pip install "Django>=5.2,<6"
 python runtests.py
 ```
+
+
+## Standard-Shirt der Organisation
+
+`drawing.with_brand(config, org)` setzt `brand_color` und `brand_text` aus `org.primary_color` und `org.short_name`
+(noxt-orgs). Das Standard-Shirt (`noxt_shirt`) trägt dann die Farbe der Organisation und ihren Kurznamen statt des
+neongrünen noxt!-Shirts. Die Werte werden nur beim Zeichnen ergänzt, nie gespeichert; `clean` lässt nur eine
+Farbe `#rrggbb` und höchstens 12 einfache Zeichen durch.

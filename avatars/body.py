@@ -22,6 +22,38 @@ def logo(cx, cy, width, colour):
             f'<circle cx="34.6" cy="10.4" r="1.15" fill="{colour}" stroke="none"/></g>')
 
 
+def shade(colour, factor=0.82):
+    """A darker variant of a #rrggbb colour (for seams and collars)."""
+    r, g, b = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
+    return "#" + "".join(f"{max(0, min(255, round(v * factor))):02x}" for v in (r, g, b))
+
+
+def ink_on(colour):
+    """Black or white, whichever reads better on ``colour``."""
+    r, g, b = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
+    return "#111" if 0.299 * r + 0.587 * g + 0.114 * b > 140 else "#f8fafc"
+
+
+def shirt_colours(c):
+    """``(fabric, collar, ink)`` of the standard shirt: neon noxt!, or the organisation's colour."""
+    colour = c.get("brand_color") or ""
+    if not colour:
+        return NEON, NEON_DARK, "#111"
+    return colour, shade(colour), ink_on(colour)
+
+
+def shirt_print(c, cx, cy, width, ink):
+    """The print on the standard shirt: the organisation's short name, else the noxt! lettering."""
+    from html import escape
+
+    text = c.get("brand_text") or ""
+    if not text or text.lower() == "noxt!":
+        return logo(cx, cy, width, ink)
+    size = min(width / max(len(text), 1) * 1.7, width / 3.2)
+    return (f'<text x="{_f(cx)}" y="{_f(cy + size * 0.35)}" font-family="Arial, Helvetica, sans-serif" '
+            f'font-size="{size:.1f}" font-weight="900" text-anchor="middle" fill="{ink}">{escape(text)}</text>')
+
+
 def _f(v):
     return f"{v:.1f}".rstrip("0").rstrip(".")
 
@@ -182,12 +214,13 @@ def _number_text(x, y, size, n, colour):
 def _top(add, s, c, skin):
     top = c["top"]
     if top == "noxt_shirt":
-        _fabric(add, s, NEON)
-        _sleeves(add, s, NEON)
-        add(f'<path d="M42 74Q50 80 58 74" fill="none" stroke="{NEON_DARK}" stroke-width="2.2"/>')
+        fabric, collar, ink = shirt_colours(c)
+        _fabric(add, s, fabric)
+        _sleeves(add, s, fabric)
+        add(f'<path d="M42 74Q50 80 58 74" fill="none" stroke="{collar}" stroke-width="2.2"/>')
         if s.belly:  # the shirt stretches over the belly
             add(SHADE.format("M37 118Q50 128 63 118M41 125Q50 131 59 125"))
-        add(logo(50, 99 if s.belly else 97, 20 if s.belly else 18, "#111"))
+        add(shirt_print(c, 50, 99 if s.belly else 97, 20 if s.belly else 18, ink))
     elif top == "shirtless":
         _skin_details(add, s, skin)
     elif top == "bikini":
@@ -544,14 +577,15 @@ def _portrait_band(y0, y1, fill):
 def shoulders(add, c, skin):
     """The chosen top on the shoulders of the round portrait."""
     top = c["top"]
-    base = {"noxt_shirt": NEON, "shirtless": skin, "bikini": skin, "stripes": "#f8fafc", "office": "#dbeafe",
+    fabric, collar, ink = shirt_colours(c)
+    base = {"noxt_shirt": fabric, "shirtless": skin, "bikini": skin, "stripes": "#f8fafc", "office": "#dbeafe",
             "hawaii": "#0891b2", "jersey": "#111", "hoodie": "#1c1c1c", "goalie": "#facc15", "xmas": "#b91c1c",
             "leather": "#1f1f1f", "tux": "#111", "gold": "#f4c430", "labcoat": "#f8fafc", "quiz_jacket": "#6d28d9",
             "robe": "#111827"}[top]
     add(f'<path d="{SHOULDERS}" fill="{base}"/>')
     if top == "noxt_shirt":
-        add(f'<path d="M42 74Q50 80 58 74" fill="none" stroke="{NEON_DARK}" stroke-width="2.2"/>')
-        add(logo(50, 85, 13, "#111"))
+        add(f'<path d="M42 74Q50 80 58 74" fill="none" stroke="{collar}" stroke-width="2.2"/>')
+        add(shirt_print(c, 50, 85, 13, ink))
     elif top in ("shirtless", "bikini"):
         add(SHADE.format("M36 80Q42 82 46 79M54 79Q58 82 64 80"))
         if top == "bikini":

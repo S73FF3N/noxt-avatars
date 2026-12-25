@@ -236,7 +236,33 @@ def clean(config):
     except (TypeError, ValueError):
         number = NUMBER_DEFAULT
     result["number"] = number if 1 <= number <= 99 else NUMBER_DEFAULT
+    result.update(clean_brand(config))
     return result
+
+
+BRAND_TEXT_MAX = 12
+
+
+def clean_brand(config):
+    """The organisation's colour and short name for the standard shirt (``noxt_shirt``); empty
+    values keep the neon noxt! shirt. Only a #rrggbb colour and up to 12 letters, digits and simple
+    punctuation get through (the text is drawn as SVG text)."""
+    import re
+
+    colour_ = str(config.get("brand_color") or "")
+    text = str(config.get("brand_text") or "")[:BRAND_TEXT_MAX]
+    return {
+        "brand_color": colour_.lower() if re.fullmatch(r"#[0-9a-fA-F]{6}", colour_) else "",
+        "brand_text": text if re.fullmatch(r"[\w .!&+\-]*", text) else "",
+    }
+
+
+def with_brand(config, org):
+    """``config`` with the standard shirt in the colour and short name of ``org`` (if it has them)."""
+    if org is None or not config:
+        return config
+    return {**config, "brand_color": getattr(org, "primary_color", "") or "",
+            "brand_text": getattr(org, "short_name", "") or ""}
 
 
 def render(config, full=False):

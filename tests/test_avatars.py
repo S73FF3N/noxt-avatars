@@ -103,3 +103,35 @@ class ServiceTests(TestCase):
         with self.assertNumQueries(2):
             result = services.portraits(users + [self.anna], "quiz")
         self.assertEqual(set(result), {u.pk for u in users})
+
+
+class BrandShirtTests(TestCase):
+    """The standard shirt in an organisation's colour with its short name."""
+
+    def test_default_stays_neon(self):
+        svg = drawing.render({"top": "noxt_shirt"}, full=True)
+        self.assertIn("#39ff14", svg)
+
+    def test_brand_colour_and_text(self):
+        class Org:
+            primary_color, short_name = "#1d4ed8", "Familie"
+
+        config = drawing.with_brand({"top": "noxt_shirt"}, Org())
+        svg = drawing.render(config, full=True)
+        self.assertIn('fill="#1d4ed8"', svg)
+        self.assertIn(">Familie</text>", svg)
+        self.assertIn('fill="#f8fafc">Familie', svg)  # light ink on a dark shirt
+        self.assertIn("#1d4ed8", drawing.render(config))  # the portrait too
+
+    def test_unsafe_values_are_dropped(self):
+        cleaned = drawing.clean({"brand_color": "red; x", "brand_text": "<script>"})
+        self.assertEqual((cleaned["brand_color"], cleaned["brand_text"]), ("", ""))
+        self.assertEqual(drawing.clean({"brand_text": "a" * 30})["brand_text"], "a" * 12)
+
+    def test_not_saved(self):
+        look, outfit = services.split({"top": "noxt_shirt", "brand_color": "#1d4ed8"})
+        self.assertNotIn("brand_color", {**look, **outfit})
+
+    def test_without_org_or_avatar(self):
+        self.assertEqual(drawing.with_brand({"top": "noxt_shirt"}, None), {"top": "noxt_shirt"})
+        self.assertIsNone(drawing.with_brand(None, object()))
